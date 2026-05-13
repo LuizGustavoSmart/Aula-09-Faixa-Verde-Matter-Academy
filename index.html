@@ -1,0 +1,2276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>AI Next · Faixa Verde · Aula 09 · Zapier &amp; Make na Prática</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="deck.css">
+<script src="deck-stage.js"></script>
+<style>
+  /* ── Aula 09 · ícones e blocos de prompt ───────────────────────────── */
+  .icn { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .icn svg { display:block; width:100%; height:100%; }
+  .icn-tile {
+    width:56px; height:56px; border-radius:14px;
+    background:var(--green-wash); color:var(--ink);
+    border:1px solid var(--green-soft);
+  }
+  .icn-tile.dark { background:rgba(204,252,0,0.10); border-color:rgba(204,252,0,0.35); color:var(--green); }
+  .icn-tile.solid { background:var(--green); color:var(--ink); border-color:var(--green); }
+  .icn-tile.muted { background:var(--slate-50); color:var(--slate); border-color:var(--slate-100); }
+  .icn-tile.lg { width:72px; height:72px; border-radius:18px; }
+  .icn-tile svg { width:60%; height:60%; }
+
+  /* prompt block — copy-ready */
+  .prompt-block {
+    background: var(--ink);
+    border: 1px solid var(--slate-800);
+    border-radius: 14px;
+    padding: 24px 28px 20px 28px;
+    position: relative;
+    box-shadow: 0 14px 36px -28px rgba(11,13,16,0.4);
+  }
+  .prompt-block .head {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom: 1px solid rgba(204,252,0,0.18);
+  }
+  .prompt-block .head .lbl {
+    font-family:var(--font-mono);
+    font-size:11px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--green); font-weight:700;
+  }
+  .prompt-block .head .copy {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(204,252,0,0.14); color:var(--green);
+    padding:5px 12px; border-radius:999px;
+    font-family:var(--font-mono);
+    font-size:10px; letter-spacing:0.18em; text-transform:uppercase; font-weight:700;
+  }
+  .prompt-block pre {
+    font-family:var(--font-mono);
+    font-size:14px; line-height:1.65;
+    color:var(--paper);
+    margin:0;
+    white-space:pre-wrap;
+  }
+  .prompt-block pre .var { color: var(--green); }
+  .prompt-block pre .em  { color: var(--green); font-weight:600; }
+
+  /* prompt em superfície clara (cream/paper) */
+  .prompt-block.light {
+    background:var(--white); border-color:var(--slate-100);
+    box-shadow:0 18px 40px -30px rgba(11,13,16,0.14);
+  }
+  .prompt-block.light .head { border-color:var(--slate-100); }
+  .prompt-block.light .head .lbl { color:var(--slate-500); }
+  .prompt-block.light .head .copy { background:var(--green-wash); color:var(--ink); }
+  .prompt-block.light pre { color:var(--slate); }
+  .prompt-block.light pre .var { background:var(--green-wash); color:var(--ink); padding:1px 6px; border-radius:4px; }
+  .prompt-block.light pre .em  { color:var(--ink); font-weight:600; }
+
+  /* node chip — process diagram */
+  .node {
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    text-align:center;
+    padding:18px 20px 16px 20px;
+    background:var(--white);
+    border:1px solid var(--slate-100);
+    border-radius:14px;
+    min-width:120px;
+  }
+  .node .icn-tile { width:44px; height:44px; border-radius:10px; }
+  .node .icn-tile svg { width:60%; height:60%; }
+  .node .ttl {
+    font-family:var(--font-display); font-weight:700; font-size:14px;
+    color:var(--slate); letter-spacing:-0.005em;
+  }
+  .node .sub {
+    font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em;
+    text-transform:uppercase; font-weight:700; color:var(--slate-400);
+  }
+  .node.alert { background:#0B0D10; border-color:#E0523C; }
+  .node.alert .ttl { color:var(--paper); }
+  .node.alert .sub { color:#FF7A6B; }
+  .node.alert .icn-tile { background:rgba(224,82,60,0.18); border-color:rgba(224,82,60,0.45); color:#FF7A6B; }
+  .node.dim { background:var(--slate-50); }
+  .arrow {
+    flex:1; height:2px; background:var(--slate-200); position:relative;
+  }
+  .arrow::after {
+    content:''; position:absolute; right:-2px; top:-5px;
+    border-left:9px solid var(--slate-300);
+    border-top:6px solid transparent; border-bottom:6px solid transparent;
+  }
+  .arrow.green { background: linear-gradient(90deg, var(--green-soft), var(--green)); }
+  .arrow.green::after { border-left-color: var(--green); }
+</style>
+</head>
+<body style="margin:0;background:#1A1F27;">
+<template id="__bundler_thumbnail" data-bg-color="#0B0D10">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0B0D10"/>
+    <circle cx="980" cy="160" r="340" fill="#CCFC00" opacity="0.18"/>
+    <g transform="translate(120,220)">
+      <text x="0" y="0" fill="#F5F7F5" font-family="system-ui,sans-serif" font-weight="300" font-size="120">Aula 09</text>
+      <text x="0" y="140" fill="#CCFC00" font-family="system-ui,sans-serif" font-weight="900" font-size="120">Zapier &amp; Make</text>
+      <text x="0" y="260" fill="#F5F7F5" font-family="system-ui,sans-serif" font-weight="300" font-size="64">na prática</text>
+      <text x="0" y="350" fill="#F5F7F5" font-family="system-ui,sans-serif" font-style="italic" font-weight="300" font-size="60" opacity="0.7">Sua primeira automação · Faixa Verde</text>
+    </g>
+  </svg>
+</template>
+
+<deck-stage width="1920" height="1080">
+
+<!-- ════════════════════════════════════════════════════════════════════
+     01 · CAPA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide ink" data-screen-label="01 Capa">
+  <div class="green-glow" style="right:-220px;top:-120px;width:960px;height:960px;"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup" style="gap:32px;">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy" style="height:88px;">
+      <span class="divider" style="height:64px;"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next" style="height:88px;">
+    </div>
+  </div>
+
+  <div class="body between" style="top:200px; bottom:160px;">
+    <div>
+      <div class="eyebrow" style="color:var(--green);">Faixa Verde Aula 09 / 12</div>
+      <h1 class="hero" style="margin-top:40px; font-size:200px; max-width:14ch;">
+        <em>Zapier</em> &amp;<br>
+        <span class="b">Make.</span>
+      </h1>
+      <p style="font-family:var(--font-display); font-style:italic; font-weight:300; font-size:42px; color:rgba(245,247,245,.7); margin-top:32px;">
+        Sua primeira automação — do handoff manual ao processo que roda sozinho.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     02 · RECAP AULA 08
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="02 Recap Aula 08">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">02 · de onde viemos</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">O que vimos na Aula #8</div>
+    <h2 class="section" style="max-width:22ch; margin-bottom:56px;">
+      Antes de avançar,<br>
+      vamos <span class="b">relembrar.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:28px 56px; max-width:1700px;">
+      <div style="display:flex; gap:28px; align-items:flex-start;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:84px; line-height:0.85; color:var(--green); letter-spacing:-0.04em;">01</div>
+        <div style="padding-top:8px;">
+          <h4 style="font-family:var(--font-display); font-weight:600; font-size:28px; line-height:1.2; color:var(--slate); margin:0 0 10px 0; letter-spacing:-0.015em;">Panorama de plataformas</h4>
+          <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;"><b>Zapier, Make, n8n, Power Automate</b> — quem brilha em quê.</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:28px; align-items:flex-start;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:84px; line-height:0.85; color:var(--green); letter-spacing:-0.04em;">02</div>
+        <div style="padding-top:8px;">
+          <h4 style="font-family:var(--font-display); font-weight:600; font-size:28px; line-height:1.2; color:var(--slate); margin:0 0 10px 0; letter-spacing:-0.015em;">Critérios de escolha</h4>
+          <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;"><b>Curva, custo, ecossistema</b> — três eixos para decidir.</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:28px; align-items:flex-start;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:84px; line-height:0.85; color:var(--green); letter-spacing:-0.04em;">03</div>
+        <div style="padding-top:8px;">
+          <h4 style="font-family:var(--font-display); font-weight:600; font-size:28px; line-height:1.2; color:var(--slate); margin:0 0 10px 0; letter-spacing:-0.015em;">Quando cada uma faz sentido</h4>
+          <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;">Casos de uso reais — <b>do MEI à empresa enterprise.</b></p>
+        </div>
+      </div>
+      <div style="display:flex; gap:28px; align-items:flex-start;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:84px; line-height:0.85; color:var(--green); letter-spacing:-0.04em;">04</div>
+        <div style="padding-top:8px;">
+          <h4 style="font-family:var(--font-display); font-weight:600; font-size:28px; line-height:1.2; color:var(--slate); margin:0 0 10px 0; letter-spacing:-0.015em;">A pergunta que ficou</h4>
+          <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;">"Tudo bem entender. Mas <b>como é que faz?</b>"</p>
+        </div>
+      </div>
+    </div>
+
+    <blockquote class="pull" style="font-size:48px; max-width:24em; margin:64px 0 0 0;">
+      Ninguém aprende a nadar lendo sobre natação.
+    </blockquote>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">02 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     03 · AGENDA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="03 Agenda">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">03 · agenda de hoje</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Os próximos 60 minutos</div>
+    <h2 class="section" style="max-width:22ch; margin-bottom:32px;">
+      <span class="b">5 capítulos</span>,<br>
+      <em>uma automação real.</em>
+    </h2>
+
+    <div>
+      <div class="agenda-row" style="grid-template-columns: 80px 1fr auto; padding:18px 0 18px 56px;">
+        <div class="idx active">01</div>
+        <div class="ttl">Contexto &amp; lógica · <em>o problema do Marcos</em> e a gramática da automação</div>
+        <div class="dur">~8 min</div>
+      </div>
+      <div class="agenda-row" style="grid-template-columns: 80px 1fr auto; padding:18px 0 18px 56px;">
+        <div class="idx">02</div>
+        <div class="ttl">Zapier ao vivo · <em>três etapas</em> com o Copilot construindo</div>
+        <div class="dur">~30 min</div>
+      </div>
+      <div class="agenda-row" style="grid-template-columns: 80px 1fr auto; padding:18px 0 18px 56px;">
+        <div class="idx">03</div>
+        <div class="ttl">Robustez · <em>tratamento de erros</em> antes de ativar</div>
+        <div class="dur">~3 min</div>
+      </div>
+      <div class="agenda-row" style="grid-template-columns: 80px 1fr auto; padding:18px 0 18px 56px;">
+        <div class="idx">04</div>
+        <div class="ttl">Make &amp; decisão · <em>canvas visual</em> e como escolher</div>
+        <div class="dur">~14 min</div>
+      </div>
+      <div class="agenda-row" style="grid-template-columns: 80px 1fr auto; padding:18px 0 18px 56px;">
+        <div class="idx">05</div>
+        <div class="ttl">Maturidade &amp; próximos passos · <em>entregável</em> e teaser da Aula 10</div>
+        <div class="dur">~5 min</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">03 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     05 · DIVIDER CAPÍTULO 01 · CONTEXTO & LÓGICA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide dark" data-screen-label="05 Capítulo 01">
+  <img src="assets/cubes.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.45;">
+  <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,13,16,0.85) 0%, rgba(11,13,16,0.4) 60%, transparent 100%);"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.6);">capítulo 01 de 05</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green); margin-bottom:48px;">Capítulo 01 · slides 05 → 07</div>
+    <h1 class="hero" style="font-size:200px; max-width:14ch;">
+      <em>Contexto</em><br>
+      &amp; <span class="b">lógica.</span>
+    </h1>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">05 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     06 · O PROBLEMA DO MARCOS
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="06 Problema do Marcos">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">05 · resgate da aula 06</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">O ciclo desenhado, ainda manual</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:48px;">
+      Está <em>integrado.</em><br>
+      Mas <span class="b">não automatizado.</span>
+    </h2>
+
+    <!-- Diagrama do ciclo · 5 nodes + 4 setas -->
+    <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 32px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10); margin-bottom:32px;">
+      <div style="display:flex; align-items:center; gap:14px;">
+
+        <div class="node">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+          <div class="ttl">Planilha</div>
+          <div class="sub" style="color:#C53030;">manual</div>
+        </div>
+        <div class="arrow"></div>
+
+        <div class="node">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="9" cy="13" r="1.2" fill="currentColor"/><circle cx="15" cy="13" r="1.2" fill="currentColor"/><path d="M12 6V3M9 3h6"/></svg></div>
+          <div class="ttl">Claude</div>
+          <div class="sub" style="color:#C53030;">manual</div>
+        </div>
+        <div class="arrow"></div>
+
+        <div class="node">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div>
+          <div class="ttl">Gamma</div>
+          <div class="sub" style="color:#C53030;">manual</div>
+        </div>
+        <div class="arrow"></div>
+
+        <div class="node">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div class="ttl">E-mail</div>
+          <div class="sub" style="color:#C53030;">manual</div>
+        </div>
+        <div class="arrow"></div>
+
+        <div class="node">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="ttl">Reunião</div>
+          <div class="sub" style="color:#C53030;">manual</div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:32px; padding:20px 28px; background:var(--slate-50); border-left:4px solid var(--slate); border-radius:10px; display:flex; align-items:center; gap:24px;">
+        <div class="icn icn-tile muted" style="width:54px; height:54px; border-radius:50%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; color:var(--slate-400); text-transform:uppercase; font-weight:700; margin-bottom:6px;">Marcos</div>
+          <div style="font-family:var(--font-display); font-style:italic; font-weight:300; font-size:24px; color:var(--slate); line-height:1.35;">"Se eu não lembrar de fazer na segunda-feira, ninguém faz."</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--ink); border-radius:14px; padding:24px 32px; box-shadow:0 0 40px rgba(204,252,0,0.18); display:grid; grid-template-columns: auto 1fr; gap:32px; align-items:center; max-width:1500px;">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">Diagnóstico</div>
+      <p style="font-family:var(--font-display); font-weight:300; font-size:24px; line-height:1.4; color:var(--paper); margin:0;">
+        Marcos tira férias → o ciclo <b style="color:var(--green); font-weight:600;">para</b>. Marcos esquece → a diretoria fica <b style="color:var(--green); font-weight:600;">sem relatório</b>.
+      </p>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">06 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     07 · VOCABULÁRIO · TRIGGER · AÇÃO · TESTE
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="07 Vocabulário">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">06 · gramática universal</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Três palavras para o resto da aula</div>
+    <h2 class="section" style="max-width:26ch; margin-bottom:48px;">
+      A <em>gramática</em> de qualquer<br>
+      <span class="b">automação.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:28px;">
+
+      <!-- TRIGGER -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:40px 36px; display:flex; flex-direction:column; gap:18px; min-height:440px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.12);">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 4 14 11 14 11 22 20 10 13 10 13 2"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">01 · Trigger</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:48px; color:var(--slate); margin:0; line-height:1.05; letter-spacing:-0.02em;">Gatilho</h4>
+        <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;">O <b>evento</b> que inicia tudo.</p>
+        <div style="margin-top:auto; padding-top:18px; border-top:1px solid var(--slate-100); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:var(--slate-500); line-height:1.5;">
+          "Nova linha na planilha." "E-mail recebido." "Formulário preenchido."
+        </div>
+      </div>
+
+      <!-- AÇÃO -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:40px 36px; display:flex; flex-direction:column; gap:18px; min-height:440px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.12);">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">02 · Ação</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:48px; color:var(--slate); margin:0; line-height:1.05; letter-spacing:-0.02em;">Ação</h4>
+        <p style="font-size:18px; line-height:1.5; color:var(--slate-500); margin:0;">O que <b>acontece</b> em resposta.</p>
+        <div style="margin-top:auto; padding-top:18px; border-top:1px solid var(--slate-100); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:var(--slate-500); line-height:1.5;">
+          "Enviar e-mail." "Chamar IA." "Criar registro."
+        </div>
+      </div>
+
+      <!-- TESTE -->
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:40px 36px; display:flex; flex-direction:column; gap:18px; min-height:440px; box-shadow:0 0 50px rgba(204,252,0,0.20); position:relative; overflow:hidden;">
+        <div class="green-glow" style="right:-80px; bottom:-80px; width:300px; height:300px; opacity:0.4;"></div>
+        <div class="icn icn-tile lg dark" style="position:relative; z-index:2;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+        <div style="position:relative; z-index:2; font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">03 · Teste</div>
+        <h4 style="position:relative; z-index:2; font-family:var(--font-display); font-weight:800; font-size:48px; color:var(--paper); margin:0; line-height:1.05; letter-spacing:-0.02em;">Teste</h4>
+        <p style="position:relative; z-index:2; font-size:18px; line-height:1.5; color:rgba(245,247,245,0.85); margin:0;">Rodar com dados reais <b style="color:var(--green);">antes</b> de ativar.</p>
+        <div style="position:relative; z-index:2; margin-top:auto; padding-top:18px; border-top:1px solid rgba(245,247,245,0.18); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:22px; color:var(--green); line-height:1.4;">
+          "Sempre testar. Sempre."
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">07 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     08 · O COPILOT DO ZAPIER
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="08 Copilot Zapier">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">07 · ferramenta-chave</span>
+  </div>
+
+  <div class="body" style="top:180px; bottom:88px; display:grid; grid-template-columns: 6fr 6fr; gap:48px; align-items:center;">
+    <div>
+      <div class="eyebrow">Copilot · o assistente do Zapier</div>
+      <h1 class="title" style="margin-bottom:28px; font-size:88px;">
+        Descreva.<br>
+        O Zapier <span class="b">monta.</span>
+      </h1>
+      <p class="lead" style="color:var(--slate-500); font-size:21px; line-height:1.55; margin-bottom:28px; max-width:32em;">
+        Em <b>linguagem natural</b>, sem decorar menus. Você descreve a automação que quer; o Copilot escolhe apps, configura trigger, ações e mapeia campos.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:28px;">
+        <div style="display:grid; grid-template-columns: 44px 1fr; gap:18px; align-items:center;">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div style="font-size:17px; line-height:1.4; color:var(--slate);"><b>Você descreve</b> em texto corrido.</div>
+        </div>
+        <div style="display:grid; grid-template-columns: 44px 1fr; gap:18px; align-items:center;">
+          <div class="icn icn-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="9" cy="13" r="1.2" fill="currentColor"/><circle cx="15" cy="13" r="1.2" fill="currentColor"/><path d="M12 6V3M9 3h6"/></svg></div>
+          <div style="font-size:17px; line-height:1.4; color:var(--slate);"><b>Copilot monta</b> trigger, ações e campos.</div>
+        </div>
+        <div style="display:grid; grid-template-columns: 44px 1fr; gap:18px; align-items:center;">
+          <div class="icn icn-tile solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div style="font-size:17px; line-height:1.4; color:var(--slate);"><b>Você revisa</b>, ajusta o conteúdo e ativa.</div>
+        </div>
+      </div>
+
+      <div style="font-family:var(--font-mono); font-size:13px; color:var(--slate-400); letter-spacing:0.14em;">
+        DISPONÍVEL · TODOS OS PLANOS, <em>INCLUSIVE GRATUITO</em>
+      </div>
+    </div>
+
+    <!-- Mock Copilot UI -->
+    <div style="background:var(--ink); border:1px solid var(--slate-800); border-radius:18px; overflow:hidden; box-shadow:0 24px 60px -30px rgba(11,13,16,0.4);">
+      <div style="background:var(--slate-900); padding:14px 22px; border-bottom:1px solid var(--slate-800); display:flex; align-items:center; gap:8px;">
+        <div style="width:10px; height:10px; border-radius:50%; background:#FF5F56;"></div>
+        <div style="width:10px; height:10px; border-radius:50%; background:#FFBD2E;"></div>
+        <div style="width:10px; height:10px; border-radius:50%; background:#27C93F;"></div>
+        <div style="margin-left:14px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; color:rgba(245,247,245,0.55); text-transform:uppercase;">zapier · novo zap · copilot</div>
+      </div>
+      <div style="padding:32px 36px;">
+        <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:14px;">▸ Descreva sua automação</div>
+
+        <div style="background:var(--slate-800); border:1px solid var(--slate-700); border-radius:10px; padding:18px 22px; font-family:var(--font-mono); font-size:14px; line-height:1.65; color:var(--paper); margin-bottom:22px;">
+          <span style="color:var(--green);">▍</span> Quando uma nova linha for adicionada na minha planilha, me envie um e-mail com os detalhes do ticket…
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:24px;">
+          <div style="background:var(--green); color:var(--ink); padding:11px 18px; border-radius:8px; font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;">Auto-build</div>
+          <div style="background:transparent; border:1px solid rgba(245,247,245,0.25); color:rgba(245,247,245,0.7); padding:10px 18px; border-radius:8px; font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;">Ask as you build</div>
+        </div>
+
+        <div style="padding-top:20px; border-top:1px solid var(--slate-800); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:rgba(245,247,245,0.7); line-height:1.45;">
+          "É como ter um colega que <b style="color:var(--green); font-style:normal;">já sabe usar o Zapier.</b>"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">08 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     09 · DIVIDER CAPÍTULO 02 · ZAPIER AO VIVO
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide ink" data-screen-label="09 Capítulo 02">
+  <img src="assets/pyramids.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.5;">
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(11,13,16,0.85) 0%, rgba(11,13,16,0.4) 60%, transparent 100%);"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.6);">capítulo 02 de 05</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green); margin-bottom:48px;">Capítulo 02 · slides 09 → 18</div>
+    <h1 class="hero" style="font-size:200px; max-width:14ch;">
+      Zapier<br>
+      <em>ao</em> <span class="b">vivo.</span>
+    </h1>
+    <p style="font-family:var(--font-display); font-weight:300; font-style:italic; font-size:34px; color:rgba(245,247,245,.7); margin-top:32px; max-width:34ch;">
+      Três etapas progressivas — do trigger simples à ramificação condicional.
+    </p>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">09 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     10 · ETAPA 01 · COPILOT MONTA O BÁSICO + PROMPT
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="10 Etapa 01 prompt">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">09 · etapa 01 · ao vivo</span>
+  </div>
+
+  <div class="body" style="top:180px; bottom:88px; display:grid; grid-template-columns: 6fr 6fr; gap:48px; align-items:flex-start;">
+    <div>
+      <div class="eyebrow">Etapa 01 · Copilot monta o básico</div>
+      <h1 class="title" style="margin-bottom:28px; font-size:72px;">
+        Descrever &rarr; <em>montar</em><br>
+        &rarr; revisar &rarr; <span class="b">testar.</span>
+      </h1>
+
+      <div class="prompt-block">
+        <div class="head">
+          <span class="lbl">Prompt para o Copilot</span>
+          <span class="copy">copiar &amp; colar</span>
+        </div>
+<pre>Quando uma nova linha for adicionada na
+minha planilha do Google Sheets chamada
+<span class="var">"Tickets TechServ — Semana 16"</span>, me envie
+um e-mail pelo Gmail com os detalhes do
+ticket. O assunto deve incluir a <span class="em">categoria</span>
+e a <span class="em">prioridade</span>.</pre>
+      </div>
+
+      <!-- diagrama -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:20px 24px; margin-top:22px; display:flex; align-items:center; gap:14px;">
+        <div class="node" style="min-width:auto; padding:12px 18px;">
+          <div class="icn icn-tile" style="width:36px; height:36px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+          <div class="ttl">Sheets</div>
+          <div class="sub" style="color:var(--green);">trigger</div>
+        </div>
+        <div class="arrow green"></div>
+        <div class="node" style="min-width:auto; padding:12px 18px;">
+          <div class="icn icn-tile" style="width:36px; height:36px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div class="ttl">Gmail</div>
+          <div class="sub" style="color:var(--green);">ação</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 40px; box-shadow:0 20px 50px -30px rgba(11,13,16,0.16);">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:18px;">Checklist de revisão</div>
+      <h4 style="font-family:var(--font-display); font-weight:700; font-size:30px; color:var(--slate); margin:0 0 28px 0; line-height:1.15;">Depois que o Copilot montar, verifique:</h4>
+
+      <ul class="checks" style="gap:20px;">
+        <li style="font-size:19px; line-height:1.45;"><span><b>Planilha correta</b> selecionada?</span></li>
+        <li style="font-size:19px; line-height:1.45;"><span><b>Conta Google</b> conectada?</span></li>
+        <li style="font-size:19px; line-height:1.45;"><span><b>Destinatário</b> do e-mail correto?</span></li>
+        <li style="font-size:19px; line-height:1.45;"><span><b>Campos da planilha</b> mapeados em assunto e corpo?</span></li>
+      </ul>
+
+      <div style="margin-top:32px; padding-top:20px; border-top:1px solid var(--slate-100); display:flex; align-items:center; gap:16px;">
+        <div class="icn icn-tile solid" style="width:40px; height:40px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:var(--slate-400); font-weight:600;">Tempo · <b style="color:var(--slate);">~5 minutos</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">10 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     11 · ETAPA 01 · COPILOT vs VOCÊ
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="11 Copilot vs Você">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">10 · análise da etapa 01</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Divisão de trabalho</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:48px;">
+      Copilot = <em>estrutura.</em><br>
+      Você = <span class="b">refinamento.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-bottom:32px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 40px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10);">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+          <div style="width:14px; height:14px; border-radius:50%; background:var(--green);"></div>
+          <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700;">O Copilot fez</div>
+        </div>
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:18px;">
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--slate);"><span style="color:var(--green); font-weight:700; font-size:18px;">&rarr;</span><span>Identificou Google Sheets como <b>trigger</b></span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--slate);"><span style="color:var(--green); font-weight:700; font-size:18px;">&rarr;</span><span>Selecionou o evento <b>"nova linha"</b></span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--slate);"><span style="color:var(--green); font-weight:700; font-size:18px;">&rarr;</span><span>Adicionou <b>Gmail como ação</b></span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--slate);"><span style="color:var(--green); font-weight:700; font-size:18px;">&rarr;</span><span>Mapeou <b>campos básicos</b></span></li>
+        </ul>
+      </div>
+
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:36px 40px; box-shadow:0 0 50px rgba(204,252,0,0.18);">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+          <div style="width:14px; height:14px; border-radius:50%; background:#F2B441;"></div>
+          <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:rgba(245,247,245,0.7); font-weight:700;">Você fez</div>
+        </div>
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:18px;">
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--paper);"><span style="color:#F2B441; font-weight:700; font-size:18px;">&rarr;</span><span>Confirmou a <b style="color:var(--green);">planilha correta</b></span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--paper);"><span style="color:#F2B441; font-weight:700; font-size:18px;">&rarr;</span><span>Conectou a <b style="color:var(--green);">conta Google</b></span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--paper);"><span style="color:#F2B441; font-weight:700; font-size:18px;">&rarr;</span><span>Ajustou <b style="color:var(--green);">assunto e corpo</b> do e-mail</span></li>
+          <li style="display:grid; grid-template-columns: 24px 1fr; gap:14px; align-items:start; font-size:19px; line-height:1.45; color:var(--paper);"><span style="color:#F2B441; font-weight:700; font-size:18px;">&rarr;</span><span>Refinou <b style="color:var(--green);">formatação e tom</b></span></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div style="background:var(--green); border-radius:14px; padding:28px 36px; display:flex; align-items:center; gap:48px; max-width:1500px;">
+      <div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-700); font-weight:700; margin-bottom:6px;">Resultado</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:44px; color:var(--ink); line-height:1; letter-spacing:-0.02em;">~5 minutos</div>
+      </div>
+      <div style="height:48px; width:1px; background:rgba(11,13,16,0.25);"></div>
+      <div style="font-family:var(--font-display); font-weight:300; font-size:24px; color:var(--ink); line-height:1.4;">
+        Tempo de construção — <b>sem decorar nenhum menu.</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">11 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     12 · TEMPLATE DO E-MAIL · ETAPA 01 (PROMPTS COPY-PASTE)
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="12 Template e-mail básico">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">11 · material de apoio</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Template do e-mail · etapa 01</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:36px;">
+      <em>Copiar</em> e <span class="b">colar</span><br>
+      nos campos do Zapier.
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 7fr 5fr; gap:32px;">
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="prompt-block">
+          <div class="head">
+            <span class="lbl">Assunto</span>
+            <span class="copy">copiar &amp; colar</span>
+          </div>
+<pre>Novo ticket: <span class="var">{{Categoria}}</span> — <span class="var">{{Prioridade}}</span> | <span class="var">{{ID}}</span></pre>
+        </div>
+
+        <div class="prompt-block">
+          <div class="head">
+            <span class="lbl">Corpo do e-mail</span>
+            <span class="copy">copiar &amp; colar</span>
+          </div>
+<pre>Olá, <span class="var">{{Analista}}</span>,
+
+um novo ticket de <span class="var">{{Categoria}}</span> acaba de
+entrar na fila — prioridade <span class="var">{{Prioridade}}</span>.
+
+Resumo do chamado <span class="var">{{ID}}</span>:
+<span class="var">{{Descrição}}</span>
+
+Ele está aberto há <span class="var">{{Tempo_Aberto_Horas}}</span>h e
+foi atribuído a você. Quando puder dar o
+primeiro retorno, atualize a coluna
+<span class="em">Status</span> na planilha.
+
+Obrigado,
+Automação TechServ · via Zapier</pre>
+        </div>
+      </div>
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 40px; display:flex; flex-direction:column; gap:18px; box-shadow:0 20px 50px -30px rgba(11,13,16,0.16);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">Como funciona</div>
+        <h4 style="font-family:var(--font-display); font-weight:700; font-size:32px; color:var(--slate); margin:0; line-height:1.15;">Os campos entre <span style="background:var(--ink); color:var(--green); padding:3px 10px; border-radius:6px; font-family:var(--font-mono); font-weight:700; font-size:24px;">{{ }}</span> são <em style="font-weight:300;">dinâmicos.</em></h4>
+
+        <div style="display:flex; flex-direction:column; gap:14px; padding:14px 0;">
+          <div style="display:grid; grid-template-columns: 32px 1fr; gap:14px; align-items:center;">
+            <div class="icn icn-tile" style="width:32px; height:32px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 13 10 17 18 8"/></svg></div>
+            <div style="font-size:16px; color:var(--slate); line-height:1.4;">Cada ticket gera <b>um e-mail diferente</b></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 32px 1fr; gap:14px; align-items:center;">
+            <div class="icn icn-tile" style="width:32px; height:32px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 13 10 17 18 8"/></svg></div>
+            <div style="font-size:16px; color:var(--slate); line-height:1.4;">Com os <b>dados daquele ticket específico</b></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 32px 1fr; gap:14px; align-items:center;">
+            <div class="icn icn-tile" style="width:32px; height:32px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 13 10 17 18 8"/></svg></div>
+            <div style="font-size:16px; color:var(--slate); line-height:1.4;">Equivalente automatizado do <b>handoff (Aula 6)</b></div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; padding-top:18px; border-top:1px solid var(--slate-100); font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--slate-400); font-weight:600;">
+          Dado dinâmico · <b style="color:var(--slate);">vem da planilha</b>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">12 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     14 · ETAPA 02 · A PLANILHA QUE SE ATUALIZA SOZINHA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="14 Etapa 02 email-sheets">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">12 · etapa 02 · ao vivo</span>
+  </div>
+
+  <div class="body" style="top:180px; bottom:88px; display:grid; grid-template-columns: 6fr 6fr; gap:48px; align-items:flex-start;">
+    <div>
+      <div class="eyebrow">Etapa 02 · agora invertido</div>
+      <h1 class="title" style="margin-bottom:28px; font-size:64px;">
+        A planilha que<br>
+        se <em>atualiza</em><br>
+        <span class="b">sozinha.</span>
+      </h1>
+
+      <div class="prompt-block">
+        <div class="head">
+          <span class="lbl">Prompt para o Copilot</span>
+          <span class="copy">copiar &amp; colar</span>
+        </div>
+<pre>Quando chegar um <span class="em">novo e-mail no Gmail</span>
+com "Ticket" no assunto, extraia os
+campos do corpo do e-mail (categoria,
+prioridade, descrição, analista) e
+<span class="em">adicione uma nova linha</span> na planilha
+<span class="var">"Tickets TechServ — Semana 16"</span>.</pre>
+      </div>
+
+      <!-- diagrama invertido: Gmail → Sheets -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:22px 26px; margin-top:22px; display:flex; align-items:center; gap:14px;">
+        <div class="node" style="min-width:auto; padding:12px 18px;">
+          <div class="icn icn-tile" style="width:36px; height:36px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div class="ttl">Gmail</div>
+          <div class="sub" style="color:var(--green);">trigger</div>
+        </div>
+        <div class="arrow green"></div>
+        <div class="node" style="min-width:auto; padding:12px 18px;">
+          <div class="icn icn-tile" style="width:36px; height:36px; border-radius:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+          <div class="ttl">Sheets</div>
+          <div class="sub" style="color:var(--green);">create row</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:24px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:32px 36px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:18px;">Checklist de revisão</div>
+        <h4 style="font-family:var(--font-display); font-weight:700; font-size:26px; color:var(--slate); margin:0 0 22px 0; line-height:1.15;">Depois que o Copilot montar:</h4>
+
+        <ul class="checks" style="gap:18px;">
+          <li style="font-size:18px; line-height:1.45;"><span><b>Filtro do assunto</b> — só dispara com "Ticket"?</span></li>
+          <li style="font-size:18px; line-height:1.45;"><span><b>Extração de campos</b> — categoria, prioridade, descrição?</span></li>
+          <li style="font-size:18px; line-height:1.45;"><span><b>Mapeamento</b> de cada campo na coluna correta?</span></li>
+          <li style="font-size:18px; line-height:1.45;"><span><b>ID do ticket</b> gerado automaticamente?</span></li>
+        </ul>
+      </div>
+
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:26px 32px; box-shadow:0 0 50px rgba(204,252,0,0.18);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:12px;">A virada</div>
+        <p style="font-family:var(--font-display); font-weight:300; font-size:24px; line-height:1.4; color:var(--paper); margin:0;">
+          Antes a planilha era a <b style="color:var(--green); font-weight:600;">origem</b>. Agora ela é o <b style="color:var(--green); font-weight:600;">destino</b> — preenchida sem ninguém digitar.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">14 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     15 · MAPEAMENTO DE DADOS · E-MAIL → COLUNAS DA PLANILHA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="15 Mapeamento de dados">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">13 · material de apoio · etapa 02</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Mapeamento de dados · do e-mail à planilha</div>
+    <h2 class="section" style="max-width:26ch; margin-bottom:32px;">
+      Cada <em>linha</em> do e-mail<br>
+      vira uma <span class="b">coluna.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 5fr auto 6fr; gap:32px; align-items:center;">
+
+      <!-- E-mail mock -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; overflow:hidden; box-shadow:0 18px 40px -30px rgba(11,13,16,0.14);">
+        <div style="background:var(--slate-50); padding:14px 22px; border-bottom:1px solid var(--slate-100); display:flex; align-items:center; gap:10px;">
+          <div class="icn icn-tile" style="width:28px; height:28px; border-radius:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--slate-400); font-weight:700;">e-mail recebido · gmail</div>
+        </div>
+        <div style="padding:24px 28px; font-family:var(--font-mono); font-size:14px; line-height:1.65; color:var(--slate);">
+          <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px dashed var(--slate-200);">
+            <div style="color:var(--slate-400); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; margin-bottom:4px;">Assunto</div>
+            <div><b>Ticket — Servidor offline</b></div>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:baseline;">
+            <span style="background:var(--green-wash); color:var(--ink); padding:2px 8px; border-radius:4px; font-weight:600;" data-field="cat">Categoria:</span>
+            <span>Infraestrutura</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:baseline; margin-top:8px;">
+            <span style="background:var(--green-wash); color:var(--ink); padding:2px 8px; border-radius:4px; font-weight:600;" data-field="pri">Prioridade:</span>
+            <span>Crítica</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:baseline; margin-top:8px;">
+            <span style="background:var(--green-wash); color:var(--ink); padding:2px 8px; border-radius:4px; font-weight:600;" data-field="ana">Analista:</span>
+            <span>Carla Souza</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:baseline; margin-top:8px;">
+            <span style="background:var(--green-wash); color:var(--ink); padding:2px 8px; border-radius:4px; font-weight:600;" data-field="des">Descrição:</span>
+            <span>Servidor da filial offline há 6h…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setas/labels do mapeamento -->
+      <div style="display:flex; flex-direction:column; gap:14px; align-items:center;">
+        <svg width="80" height="32" viewBox="0 0 80 32" style="display:block;">
+          <line x1="4" y1="16" x2="68" y2="16" stroke="#CCFC00" stroke-width="2.5"/>
+          <polygon points="76,16 66,11 66,21" fill="#CCFC00"/>
+        </svg>
+        <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700; text-align:center; line-height:1.5;">extrai<br>&amp; mapeia</div>
+        <svg width="80" height="32" viewBox="0 0 80 32" style="display:block;">
+          <line x1="4" y1="16" x2="68" y2="16" stroke="#CCFC00" stroke-width="2.5"/>
+          <polygon points="76,16 66,11 66,21" fill="#CCFC00"/>
+        </svg>
+      </div>
+
+      <!-- Planilha mock -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; overflow:hidden; box-shadow:0 18px 40px -30px rgba(11,13,16,0.14);">
+        <div style="background:var(--slate-50); padding:14px 22px; border-bottom:1px solid var(--slate-100); display:flex; align-items:center; gap:10px;">
+          <div class="icn icn-tile" style="width:28px; height:28px; border-radius:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+          <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--slate-400); font-weight:700;">tickets techserv — semana 16</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13px;">
+          <thead>
+            <tr>
+              <th style="background:var(--slate); color:var(--paper); padding:10px 12px; text-align:left; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600;">ID</th>
+              <th style="background:var(--slate); color:var(--paper); padding:10px 12px; text-align:left; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600;">Categoria</th>
+              <th style="background:var(--slate); color:var(--paper); padding:10px 12px; text-align:left; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600;">Prioridade</th>
+              <th style="background:var(--slate); color:var(--paper); padding:10px 12px; text-align:left; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600;">Analista</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--slate-100); color:var(--slate-400);">
+              <td style="padding:10px 12px;">#4519</td>
+              <td style="padding:10px 12px;">Software</td>
+              <td style="padding:10px 12px;">Média</td>
+              <td style="padding:10px 12px;">Léo R.</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--slate-100); color:var(--slate-400);">
+              <td style="padding:10px 12px;">#4520</td>
+              <td style="padding:10px 12px;">Hardware</td>
+              <td style="padding:10px 12px;">Alta</td>
+              <td style="padding:10px 12px;">Ana B.</td>
+            </tr>
+            <tr style="background:var(--green-wash); border-bottom:1px solid var(--green-soft); color:var(--ink); font-weight:600;">
+              <td style="padding:10px 12px;">#4521</td>
+              <td style="padding:10px 12px;">Infraestrutura</td>
+              <td style="padding:10px 12px;">Crítica</td>
+              <td style="padding:10px 12px;">Carla S.</td>
+            </tr>
+            <tr style="color:var(--slate-300);">
+              <td style="padding:10px 12px; font-style:italic;">…</td>
+              <td style="padding:10px 12px;"></td>
+              <td style="padding:10px 12px;"></td>
+              <td style="padding:10px 12px;"></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="padding:10px 22px; background:var(--green-wash); border-top:1px solid var(--green-soft); font-family:var(--font-mono); font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink); font-weight:700;">
+          + linha adicionada automaticamente
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Card de fechamento -->
+    <div style="margin-top:32px; padding:24px 32px; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; max-width:1700px; display:grid; grid-template-columns: auto 1fr; gap:32px; align-items:center;">
+      <div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700; margin-bottom:4px;">Trabalho manual eliminado</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:36px; color:var(--slate); line-height:1; letter-spacing:-0.02em;">~30 min/dia</div>
+      </div>
+      <div style="font-family:var(--font-display); font-weight:300; font-size:22px; color:var(--slate); line-height:1.4;">
+        Ninguém precisa <b style="font-weight:600;">copiar e colar do e-mail</b> para a planilha. O Zapier faz na hora — e em <em style="font-weight:300;">qualquer hora.</em>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">15 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     16 · A META-LIÇÃO
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide ink" data-screen-label="16 Meta-lição">
+  <div class="green-glow" style="left:50%; top:50%; width:1100px; height:1100px; transform:translate(-50%,-50%); opacity:0.4;"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.6);">14 · pausa para registrar</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green); margin-bottom:36px;">Meta-lição</div>
+    <h1 class="hero" style="font-size:120px; max-width:26ch; line-height:1.0; margin-bottom:48px;">
+      A <em>IA</em> construindo automação<br>
+      que <span class="b">dispensa IA.</span>
+    </h1>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; max-width:1500px; margin-bottom:36px;">
+
+      <div style="background:rgba(245,247,245,0.06); border:1px solid rgba(245,247,245,0.14); border-radius:18px; padding:30px 34px;">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:18px;">Camada 01 · construção</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:14px;">
+          <div style="text-align:center;">
+            <div class="icn icn-tile lg dark" style="margin:0 auto 10px auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:16px; color:var(--paper);">Você descreve</div>
+          </div>
+          <div style="flex:1; height:2px; background:rgba(204,252,0,0.4); position:relative;">
+            <div style="position:absolute; right:-2px; top:-5px; border-left:9px solid var(--green); border-top:6px solid transparent; border-bottom:6px solid transparent;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div class="icn icn-tile lg dark" style="margin:0 auto 10px auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="3"/><circle cx="9" cy="13" r="1.2" fill="currentColor"/><circle cx="15" cy="13" r="1.2" fill="currentColor"/><path d="M12 6V3M9 3h6"/></svg></div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:16px; color:var(--green);">Copilot constrói</div>
+            <div style="font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:rgba(245,247,245,0.6); margin-top:4px;">IA do Zapier</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(204,252,0,0.10); border:1px solid rgba(204,252,0,0.35); border-radius:18px; padding:30px 34px; box-shadow:0 0 50px rgba(204,252,0,0.15);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:18px;">Camada 02 · execução</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="text-align:center;">
+            <div class="icn icn-tile dark" style="width:48px; height:48px; margin:0 auto 8px auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--paper);">Gmail</div>
+          </div>
+          <div style="flex:1; height:2px; background:rgba(204,252,0,0.4); position:relative;">
+            <div style="position:absolute; right:-2px; top:-5px; border-left:9px solid var(--green); border-top:6px solid transparent; border-bottom:6px solid transparent;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div class="icn icn-tile dark" style="width:48px; height:48px; margin:0 auto 8px auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 4 14 11 14 11 22 20 10 13 10 13 2"/></svg></div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--green);">Zapier</div>
+            <div style="font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:rgba(245,247,245,0.6); margin-top:4px;">sem IA no fluxo</div>
+          </div>
+          <div style="flex:1; height:2px; background:rgba(204,252,0,0.4); position:relative;">
+            <div style="position:absolute; right:-2px; top:-5px; border-left:9px solid var(--green); border-top:6px solid transparent; border-bottom:6px solid transparent;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div class="icn icn-tile dark" style="width:48px; height:48px; margin:0 auto 8px auto;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+            <div style="font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--paper);">Sheets</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="background:rgba(204,252,0,0.06); border:1px solid rgba(204,252,0,0.25); border-radius:14px; padding:22px 32px; max-width:1500px; display:flex; align-items:center; gap:24px;">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">Insight</div>
+      <div style="height:24px; width:1px; background:rgba(204,252,0,0.3);"></div>
+      <div style="font-family:var(--font-display); font-weight:300; font-size:22px; color:rgba(245,247,245,0.9); line-height:1.4;">
+        Você usou IA para se libertar de tarefas — <em>não</em> para criar dependência de IA.
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">16 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     17 · ETAPA 03 · O LIMITE DO COPILOT
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="17 Etapa 03 limite">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">15 · etapa 03 · ao vivo</span>
+  </div>
+
+  <div class="body" style="top:180px; bottom:88px; display:grid; grid-template-columns: 6fr 6fr; gap:48px; align-items:flex-start;">
+    <div>
+      <div class="eyebrow">Etapa 03 · ramificação condicional</div>
+      <h1 class="title" style="margin-bottom:28px; font-size:64px;">
+        Um fluxo que<br>
+        <em>decide</em> qual caminho<br>
+        <span class="b">seguir.</span>
+      </h1>
+
+      <div class="prompt-block">
+        <div class="head">
+          <span class="lbl">Prompt para o Copilot</span>
+          <span class="copy">copiar &amp; colar</span>
+        </div>
+<pre>Adicione um <span class="em">caminho condicional</span>: se a
+coluna <span class="var">Prioridade</span> da nova linha for igual
+a "Crítica", envie um e-mail de <span class="em">alerta
+urgente</span> para o líder de equipe E para o
+diretor de operações. Caso contrário,
+envie o e-mail resumo normal.</pre>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:22px;">
+
+      <!-- Diagrama -->
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:28px 32px;">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700; margin-bottom:18px;">O que o Copilot vai montar</div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="node" style="min-width:auto; padding:12px 16px;">
+            <div class="icn icn-tile" style="width:32px; height:32px; border-radius:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+            <div class="ttl" style="font-size:13px;">Sheets</div>
+            <div class="sub" style="color:var(--slate-400);">trigger</div>
+          </div>
+          <div class="arrow green"></div>
+          <div style="width:54px; height:54px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; color:var(--ink); flex-shrink:0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 5v14M6 12c0-4 4-6 8-6M6 12c0 4 4 6 8 6"/></svg>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px; margin-top:14px; padding:10px 14px; background:var(--slate-50); border-radius:8px; font-family:var(--font-mono); font-size:12px; color:var(--slate-500);">
+          <span style="font-weight:700; color:var(--green); letter-spacing:0.16em; text-transform:uppercase;">Filtro</span>
+          <span>{{Prioridade}} <b style="color:var(--ink);">contém</b> "Crítica"</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-top:18px;">
+          <div class="node alert" style="min-width:auto; padding:12px 16px; flex-direction:row; align-items:center; gap:12px; justify-content:flex-start;">
+            <div class="icn icn-tile" style="width:30px; height:30px; border-radius:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 2.6L1.7 18a2 2 0 0 0 1.7 3h17.2a2 2 0 0 0 1.7-3L13.7 2.6a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="ttl" style="font-size:12px;">Alerta crítico</div>
+          </div>
+          <div class="node dim" style="min-width:auto; padding:12px 16px; flex-direction:row; align-items:center; gap:12px; justify-content:flex-start;">
+            <div class="icn icn-tile" style="width:30px; height:30px; border-radius:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+            <div class="ttl" style="font-size:12px;">E-mail normal</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:26px 32px;">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:14px;">Checklist de revisão</div>
+        <ul class="checks" style="gap:14px;">
+          <li style="font-size:16px; line-height:1.4;"><span><b>Filtro</b> aponta para a coluna <em>Prioridade</em>?</span></li>
+          <li style="font-size:16px; line-height:1.4;"><span><b>Rota A</b> tem os <em>dois destinatários</em> certos?</span></li>
+          <li style="font-size:16px; line-height:1.4;"><span><b>Rota B</b> está marcada como <em>padrão</em> (default)?</span></li>
+          <li style="font-size:16px; line-height:1.4;"><span><b>Templates</b> dos dois e-mails diferenciam o tom?</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">17 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     18 · CONSTRUÇÃO MANUAL DO PATH
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="18 Construção manual">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">16 · etapa 03 · anatomia</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Anatomia de uma bifurcação</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:48px;">
+      <em>Quatro peças.</em><br>
+      O <span class="b">resto é detalhe.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 7fr 5fr; gap:32px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:32px 40px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10);">
+        <div class="step">
+          <div class="n">1</div>
+          <div>
+            <div class="ttl"><em>Entrada</em> · o dado que chega</div>
+            <div class="desc">Qual campo da etapa anterior alimenta a decisão? Aqui é a coluna <b>Prioridade</b> da nova linha.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <div>
+            <div class="ttl"><em>Condição</em> · a regra de roteamento</div>
+            <div class="desc">A expressão que separa os caminhos. <b>{{Prioridade}} contém "Crítica"</b> resolve em <em>verdadeiro</em> ou <em>falso</em>.</div>
+          </div>
+        </div>
+        <div class="step hl">
+          <div class="n">3</div>
+          <div>
+            <div class="ttl"><em>Rota A</em> · quando a condição é verdadeira</div>
+            <div class="desc">A ação que dispara. Aqui: e-mail de alerta com <b>dois destinatários</b> e tom de urgência.</div>
+          </div>
+        </div>
+        <div class="step hl">
+          <div class="n">4</div>
+          <div>
+            <div class="ttl"><em>Rota B</em> · o caminho padrão (default)</div>
+            <div class="desc">O fallback que pega <b>tudo o que sobrou</b>. Sem ele, casos não previstos viram silêncio.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:36px 40px; display:flex; flex-direction:column; gap:20px; box-shadow:0 0 50px rgba(204,252,0,0.18);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">A regra que se repete</div>
+
+        <h4 style="font-family:var(--font-display); font-weight:700; font-size:30px; color:var(--paper); margin:0; line-height:1.2; letter-spacing:-0.015em;">Toda automação ramificada tem essas <em style="font-weight:300; color:var(--green);">quatro peças.</em></h4>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:grid; grid-template-columns: 18px 1fr; gap:14px; align-items:center; padding:10px 14px; background:rgba(245,247,245,0.06); border-radius:8px;">
+            <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--green); letter-spacing:0.12em;">01</div>
+            <div style="font-size:14px; color:rgba(245,247,245,0.9);">Entrada — <em>de onde vem o dado</em></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 18px 1fr; gap:14px; align-items:center; padding:10px 14px; background:rgba(245,247,245,0.06); border-radius:8px;">
+            <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--green); letter-spacing:0.12em;">02</div>
+            <div style="font-size:14px; color:rgba(245,247,245,0.9);">Condição — <em>regra que separa</em></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 18px 1fr; gap:14px; align-items:center; padding:10px 14px; background:rgba(245,247,245,0.06); border-radius:8px;">
+            <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--green); letter-spacing:0.12em;">03</div>
+            <div style="font-size:14px; color:rgba(245,247,245,0.9);">Rota verdadeira — <em>ação A</em></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 18px 1fr; gap:14px; align-items:center; padding:10px 14px; background:rgba(245,247,245,0.06); border-radius:8px;">
+            <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--green); letter-spacing:0.12em;">04</div>
+            <div style="font-size:14px; color:rgba(245,247,245,0.9);">Rota padrão — <em>ação B</em></div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; padding-top:14px; border-top:1px solid rgba(245,247,245,0.18); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:rgba(245,247,245,0.9); line-height:1.4;">
+          Mude a regra ou as ações — a <b style="color:var(--green); font-style:normal;">forma</b> permanece.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">18 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     19 · TEMPLATES DOS E-MAILS DO PATH
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="19 Templates do path">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">17 · material de apoio · path</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Templates dos e-mails do Path</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:32px;">
+      Dois caminhos,<br>
+      dois <em>e-mails.</em>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:28px;">
+
+      <!-- Rota A · Alerta -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="icn icn-tile" style="background:#FEE2DD; border-color:#F2A599; color:#C53030; width:48px; height:48px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 2.6L1.7 18a2 2 0 0 0 1.7 3h17.2a2 2 0 0 0 1.7-3L13.7 2.6a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:#C53030; font-weight:700;">Rota A · alerta urgente</div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:24px; color:var(--slate); line-height:1; letter-spacing:-0.02em; margin-top:2px;">Quando o ticket é Crítico</div>
+          </div>
+        </div>
+
+        <div class="prompt-block" style="padding:18px 22px;">
+          <div class="head" style="margin-bottom:10px; padding-bottom:8px;">
+            <span class="lbl">Assunto</span>
+            <span class="copy">copiar</span>
+          </div>
+<pre style="font-size:13px;">ALERTA CRÍTICO — Ticket <span class="var">{{ID}}</span>: <span class="var">{{Categoria}}</span></pre>
+        </div>
+
+        <div class="prompt-block" style="padding:18px 22px;">
+          <div class="head" style="margin-bottom:10px; padding-bottom:8px;">
+            <span class="lbl">Corpo</span>
+            <span class="copy">copiar</span>
+          </div>
+<pre style="font-size:12px;">ATENÇÃO — Ticket marcado como
+<span class="em" style="color:#FF7A6B;">CRÍTICO</span> na planilha.
+
+Ticket: <span class="var">{{ID}}</span>
+Categoria: <span class="var">{{Categoria}}</span>
+Descrição: <span class="var">{{Descrição}}</span>
+Analista: <span class="var">{{Analista}}</span>
+Tempo aberto: <span class="var">{{Tempo_Aberto_Horas}}</span>h
+
+Ação imediata necessária. Alerta
+enviado para o líder de equipe e
+para a gestão de operações.
+
+— Alerta automático TechServ</pre>
+        </div>
+
+        <div style="padding:12px 18px; background:#FEE2DD; border-radius:10px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#C53030; font-weight:700;">
+          Destinatários · marcos.ribeiro + diretoria
+        </div>
+      </div>
+
+      <!-- Rota B · Normal -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="icn icn-tile" style="width:48px; height:48px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700;">Rota B · e-mail normal</div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:24px; color:var(--slate); line-height:1; letter-spacing:-0.02em; margin-top:2px;">Quando não é Crítico</div>
+          </div>
+        </div>
+
+        <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:28px 32px; flex:1; display:flex; flex-direction:column; gap:18px;">
+          <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700;">Mesmo template</div>
+          <h4 style="font-family:var(--font-display); font-weight:700; font-size:32px; color:var(--slate); margin:0; line-height:1.15;">Idêntico ao da <em style="font-weight:300;">Etapa 01.</em></h4>
+          <p style="font-size:16px; line-height:1.5; color:var(--slate-500); margin:0;">
+            Assunto + corpo com os <b>dados do ticket</b> — exatamente como já estava configurado.
+          </p>
+
+          <div style="margin-top:auto; padding-top:18px; border-top:1px solid var(--slate-100);">
+            <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700; margin-bottom:8px;">Destinatário</div>
+            <div style="display:inline-flex; align-items:center; gap:10px; background:var(--green-wash); padding:10px 16px; border-radius:999px; font-family:var(--font-mono); font-size:14px; color:var(--ink); font-weight:600;">
+              marcos.ribeiro
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--green); border-radius:10px; padding:14px 20px; font-family:var(--font-display); font-style:italic; font-weight:300; font-size:17px; color:var(--ink); line-height:1.4;">
+          O alerta urgente vai para <b style="font-style:normal;">dois destinatários</b> — automação escalando sem intervenção humana.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">19 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     21 · ZAPIER COMPLETO · VISÃO FINAL
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="21 Visão final Zapier">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">18 · resultado da demo zapier</span>
+  </div>
+
+  <div class="body" style="top:170px;">
+    <div class="eyebrow">Zapier completo · visão final</div>
+    <h2 class="section" style="max-width:26ch; margin-bottom:24px; font-size:64px;">
+      <span class="b">85%</span> Copilot · <span class="b">15%</span> <em>seu refinamento.</em>
+    </h2>
+
+    <!-- Diagrama final · compactado -->
+    <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:18px 28px; margin-bottom:20px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.12);">
+      <svg viewBox="0 0 1100 220" style="width:100%; height:auto; max-height:240px; display:block;" preserveAspectRatio="xMidYMid meet">
+        <!-- Sheets (Copilot built) -->
+        <rect x="40" y="76" width="180" height="80" rx="10" fill="#F8FFDE" stroke="#CCFC00" stroke-width="2"/>
+        <g transform="translate(120,92) scale(0.9)" stroke="#0B0D10" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="0" y="0" width="20" height="20" rx="2"/><line x1="0" y1="6" x2="20" y2="6"/><line x1="0" y1="13" x2="20" y2="13"/><line x1="6" y1="0" x2="6" y2="20"/><line x1="13" y1="0" x2="13" y2="20"/>
+        </g>
+        <text x="130" y="134" text-anchor="middle" font-family="Söhne, sans-serif" font-size="14" font-weight="700" fill="#0B0D10">Sheets · trigger</text>
+        <text x="130" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#5A6678" letter-spacing="2">COPILOT MONTOU</text>
+
+        <line x1="228" y1="116" x2="320" y2="116" stroke="#A7B0BD" stroke-width="2"/>
+        <polygon points="320,116 312,111 312,121" fill="#A7B0BD"/>
+
+        <!-- Path circle (Copilot built) -->
+        <circle cx="368" cy="116" r="38" fill="#F8FFDE" stroke="#CCFC00" stroke-width="2.5"/>
+        <g transform="translate(351,99)" stroke="#0B0D10" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="3" cy="3" r="2"/><circle cx="3" cy="33" r="2"/><circle cx="33" cy="6" r="2"/><circle cx="33" cy="30" r="2"/><path d="M3 5v26M3 18c0-6 8-10 28-10M3 18c0 6 8 10 28 10"/>
+        </g>
+        <text x="368" y="178" text-anchor="middle" font-family="Söhne, sans-serif" font-size="14" font-weight="700" fill="#0B0D10">Path</text>
+        <text x="368" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#5A6678" letter-spacing="2">COPILOT MONTOU</text>
+
+        <!-- Branch labels (filtros) -->
+        <text x="430" y="68" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#5A6678" letter-spacing="2">SE PRIORIDADE = CRÍTICA</text>
+        <text x="430" y="178" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#7F8A9B" letter-spacing="2">CASO CONTRÁRIO (PADRÃO)</text>
+
+        <!-- Branches -->
+        <path d="M 406 116 Q 480 50 580 50" fill="none" stroke="#CCFC00" stroke-width="2.5"/>
+        <path d="M 406 116 Q 480 184 580 184" fill="none" stroke="#A7B0BD" stroke-width="2.5"/>
+
+        <!-- Alerta -->
+        <rect x="580" y="22" width="240" height="56" rx="10" fill="#FEF8E7" stroke="#F2D389" stroke-width="2"/>
+        <g transform="translate(598,38)" stroke="#A6731F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0 18 L9 0 L18 18 Z"/><line x1="9" y1="7" x2="9" y2="12"/><line x1="9" y1="15" x2="9.01" y2="15"/>
+        </g>
+        <text x="630" y="48" font-family="Söhne, sans-serif" font-size="14" font-weight="700" fill="#0B0D10">Gmail · Alerta crítico</text>
+        <text x="630" y="66" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#A6731F" letter-spacing="2">VOCÊ REFINOU O TEMPLATE</text>
+
+        <!-- Normal -->
+        <rect x="580" y="156" width="240" height="56" rx="10" fill="#FEF8E7" stroke="#F2D389" stroke-width="2"/>
+        <g transform="translate(596,176)" stroke="#0B0D10" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="0" y="0" width="22" height="14" rx="2"/><path d="M0 2 L11 9 L22 2"/>
+        </g>
+        <text x="630" y="182" font-family="Söhne, sans-serif" font-size="14" font-weight="700" fill="#0B0D10">Gmail · E-mail normal</text>
+        <text x="630" y="200" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#A6731F" letter-spacing="2">VOCÊ REFINOU O TEMPLATE</text>
+
+        <!-- Legenda · 2 cores -->
+        <g transform="translate(870,72)">
+          <rect width="200" height="100" rx="8" fill="#F2F4F6" stroke="#E4E8ED" stroke-width="1"/>
+          <circle cx="14" cy="22" r="6" fill="#CCFC00"/>
+          <text x="28" y="26" font-family="Söhne, sans-serif" font-size="11" fill="#424D5E">Copilot montou</text>
+          <circle cx="14" cy="48" r="6" fill="#F2B441"/>
+          <text x="28" y="52" font-family="Söhne, sans-serif" font-size="11" fill="#424D5E">Você refinou</text>
+          <line x1="10" y1="68" x2="190" y2="68" stroke="#E4E8ED" stroke-width="1"/>
+          <text x="14" y="86" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#7F8A9B" letter-spacing="2">PROPORÇÃO · SEM IA</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- KPIs em 3 cards -->
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:18px;">
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:20px 26px;">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700; margin-bottom:8px;">Setup</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:36px; color:var(--slate); line-height:1; letter-spacing:-0.02em;">~10 min</div>
+        <p style="font-size:14px; color:var(--slate-500); margin:8px 0 0 0; line-height:1.45;">Tempo total com o Copilot.</p>
+      </div>
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:20px 26px;">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700; margin-bottom:8px;">Economia anual</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:36px; color:var(--slate); line-height:1; letter-spacing:-0.02em;">~65 h</div>
+        <p style="font-size:14px; color:var(--slate-500); margin:8px 0 0 0; line-height:1.45;">~75 min/semana de trabalho manual.</p>
+      </div>
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:14px; padding:20px 26px; box-shadow:0 0 30px rgba(204,252,0,0.18);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:8px;">ROI</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:36px; color:var(--paper); line-height:1; letter-spacing:-0.02em;">10 min &rarr; 65 h</div>
+        <p style="font-size:14px; color:rgba(245,247,245,0.85); margin:8px 0 0 0; line-height:1.45;">Investido vs. recuperado no ano.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">21 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     22 · DIVIDER CAPÍTULO 03 · ROBUSTEZ
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide dark" data-screen-label="22 Capítulo 03">
+  <img src="assets/cubes.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.3;">
+  <div class="green-glow" style="left:50%; top:50%; width:900px; height:900px; transform:translate(-50%,-50%); opacity:0.5;"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.6);">capítulo 03 de 05</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green); margin-bottom:48px;">Capítulo 03 · slide 20</div>
+    <h1 class="hero" style="font-size:200px; max-width:14ch;">
+      <em>Robustez.</em>
+    </h1>
+    <p style="font-family:var(--font-display); font-weight:300; font-style:italic; font-size:34px; color:rgba(245,247,245,.7); margin-top:32px; max-width:34ch;">
+      Antes de ativar — o que acontece quando falha?
+    </p>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">22 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     23 · TRATAMENTO DE ERROS
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="23 Tratamento de erros">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">20 · mínimo vital</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Tratamento de erros · mínimo vital</div>
+    <h2 class="section" style="max-width:28ch; margin-bottom:48px;">
+      Antes de ativar:<br>
+      <em>o que acontece</em> quando <span class="b">falha?</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:28px; margin-bottom:36px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 32px; display:flex; flex-direction:column; gap:16px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10); min-height:380px;">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6L4 18a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 18L15 8V2"/><line x1="8" y1="2" x2="16" y2="2"/><line x1="7" y1="14" x2="17" y2="14"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">01</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:30px; color:var(--slate); margin:0; line-height:1.1; letter-spacing:-0.02em;">Teste com dados reais</h4>
+        <p style="font-size:16px; line-height:1.55; color:var(--slate-500); margin:0;">
+          Não confie no primeiro teste que deu certo. Teste com <b>linha em branco</b>, com <b>texto onde deveria ter número</b>, com <b>descrição de 500 caracteres.</b>
+        </p>
+      </div>
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 32px; display:flex; flex-direction:column; gap:16px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10); min-height:380px;">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">02</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:30px; color:var(--slate); margin:0; line-height:1.1; letter-spacing:-0.02em;">Notificação de erro</h4>
+        <p style="font-size:16px; line-height:1.55; color:var(--slate-500); margin:0;">
+          Zapier e Make enviam <b>e-mail quando falham</b>. Ativar isso é obrigatório — diferença entre descobrir o problema em <b>5 min ou 5 dias.</b>
+        </p>
+      </div>
+
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:36px 32px; display:flex; flex-direction:column; gap:16px; box-shadow:0 0 50px rgba(204,252,0,0.18); min-height:380px;">
+        <div class="icn icn-tile lg dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">03</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:30px; color:var(--paper); margin:0; line-height:1.1; letter-spacing:-0.02em;">Pense no que pode dar errado</h4>
+        <p style="font-size:16px; line-height:1.55; color:rgba(245,247,245,0.85); margin:0;">
+          API do Sheets <b>fica fora</b>. Planilha é <b>renomeada</b>. Coluna muda de ordem. Se você não pensar, falha <b style="color:var(--green);">às 3h da manhã.</b>
+        </p>
+      </div>
+
+    </div>
+
+    <blockquote class="pull" style="font-size:48px; max-width:30em; margin-left:24px; color:var(--slate);">
+      Automação sem tratamento de erro é um problema que roda sozinho.
+    </blockquote>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">23 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     24 · DIVIDER CAPÍTULO 04 · MAKE & DECISÃO
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide ink" data-screen-label="24 Capítulo 04">
+  <img src="assets/pyramids-close.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.5;">
+  <div style="position:absolute;inset:0;background:linear-gradient(135deg, rgba(11,13,16,0.55) 0%, rgba(11,13,16,0.2) 55%, rgba(11,13,16,0.45) 100%);"></div>
+  <div class="green-glow" style="right:-180px; top:-120px; width:760px; height:760px; opacity:0.7;"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.65);">capítulo 04 de 05</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green);">Capítulo 04 · slides 22 → 24</div>
+    <h1 class="hero" style="font-size:200px; max-width:14ch; color:var(--paper);">
+      <em>Make</em><br>
+      &amp; a <span class="b">decisão.</span>
+    </h1>
+    <p style="font-family:var(--font-display); font-weight:300; font-style:italic; font-size:34px; color:rgba(245,247,245,.7); margin-top:32px; max-width:34ch;">
+      O canvas visual — sem Copilot, com mapa.
+    </p>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">24 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     25 · MAKE · O CANVAS
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="25 Make canvas">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">22 · ao vivo · make</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Do canvas em branco ao cenário completo</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:32px;">
+      Cada <em>círculo</em> é um módulo.<br>
+      Cada <em>seta</em> é um <span class="b">handoff.</span>
+    </h2>
+
+    <!-- Canvas mock -->
+    <div style="background:var(--ink); border-radius:18px; padding:32px 40px; margin-bottom:24px; box-shadow:0 0 60px rgba(204,252,0,0.12);">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:20px;">
+        <div style="width:10px; height:10px; border-radius:50%; background:#FF5F56;"></div>
+        <div style="width:10px; height:10px; border-radius:50%; background:#FFBD2E;"></div>
+        <div style="width:10px; height:10px; border-radius:50%; background:#27C93F;"></div>
+        <div style="margin-left:14px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; color:rgba(245,247,245,0.55); text-transform:uppercase;">make · canvas · cenário techserv</div>
+      </div>
+
+      <svg viewBox="0 0 1080 240" style="width:100%; height:auto; display:block;">
+        <!-- Sheets module -->
+        <circle cx="120" cy="120" r="44" fill="#1E9449" stroke="#CCFC00" stroke-width="2"/>
+        <g transform="translate(102,102) scale(1.0)" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="0" y="0" width="22" height="22" rx="2"/><line x1="0" y1="7" x2="22" y2="7"/><line x1="0" y1="14" x2="22" y2="14"/><line x1="7" y1="0" x2="7" y2="22"/><line x1="14" y1="0" x2="14" y2="22"/>
+        </g>
+        <text x="120" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#CCFC00" letter-spacing="2">SHEETS</text>
+        <text x="120" y="202" text-anchor="middle" font-family="Söhne, sans-serif" font-size="11" fill="rgba(245,247,245,0.7)">Watch new rows</text>
+
+        <line x1="164" y1="120" x2="380" y2="120" stroke="#CCFC00" stroke-width="2.5"/>
+        <polygon points="380,120 372,115 372,125" fill="#CCFC00"/>
+
+        <!-- Router (diamond) -->
+        <polygon points="450,72 502,120 450,168 398,120" fill="#F2B441" stroke="#FFFFFF" stroke-width="2"/>
+        <g transform="translate(434,104)" stroke="#0B0D10" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="3" cy="3" r="2"/><circle cx="3" cy="29" r="2"/><circle cx="29" cy="6" r="2"/><circle cx="29" cy="26" r="2"/><path d="M3 5v22M3 16c0-6 8-9 26-9M3 16c0 6 8 9 26 9"/>
+        </g>
+        <text x="450" y="200" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#F2B441" letter-spacing="2">ROUTER</text>
+        <text x="450" y="216" text-anchor="middle" font-family="Söhne, sans-serif" font-size="11" fill="rgba(245,247,245,0.7)">Filtro: {{Prioridade}} = Crítica</text>
+
+        <!-- Top branch -->
+        <path d="M 502 90 Q 590 50 690 50" fill="none" stroke="#E0523C" stroke-width="2.5"/>
+        <polygon points="690,50 682,45 682,55" fill="#E0523C"/>
+        <text x="592" y="38" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#E0523C" letter-spacing="2">CRÍTICA</text>
+
+        <circle cx="750" cy="50" r="40" fill="#3D1815" stroke="#E0523C" stroke-width="2"/>
+        <g transform="translate(736,32)" stroke="#FF7A6B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0 22 L11 0 L22 22 Z"/><line x1="11" y1="9" x2="11" y2="14"/><line x1="11" y1="17" x2="11.01" y2="17"/>
+        </g>
+        <text x="840" y="40" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#E0523C" letter-spacing="2">GMAIL</text>
+        <text x="840" y="58" font-family="Söhne, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Rota 1 · Alerta</text>
+        <text x="840" y="74" font-family="Söhne, sans-serif" font-size="11" fill="rgba(245,247,245,0.7)">líder + diretor</text>
+
+        <!-- Bottom branch -->
+        <path d="M 502 150 Q 590 190 690 190" fill="none" stroke="#A7B0BD" stroke-width="2.5"/>
+        <polygon points="690,190 682,185 682,195" fill="#A7B0BD"/>
+        <text x="568" y="208" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#A7B0BD" letter-spacing="2">PADRÃO</text>
+
+        <circle cx="750" cy="190" r="40" fill="#2A313C" stroke="#A7B0BD" stroke-width="2"/>
+        <g transform="translate(736,178)" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="0" y="0" width="22" height="14" rx="2"/><path d="M0 2 L11 9 L22 2"/>
+        </g>
+        <text x="840" y="180" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#A7B0BD" letter-spacing="2">GMAIL</text>
+        <text x="840" y="198" font-family="Söhne, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Rota 2 · Normal</text>
+        <text x="840" y="214" font-family="Söhne, sans-serif" font-size="11" fill="rgba(245,247,245,0.7)">marcos.ribeiro</text>
+      </svg>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:22px 26px;">
+        <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:8px;">01 · Trigger</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:20px; color:var(--slate); line-height:1.2;">Watch New Rows</div>
+        <p style="font-size:14px; color:var(--slate-500); margin:8px 0 0 0; line-height:1.45;">Mesma planilha do Zapier — sem ChatGPT no meio.</p>
+      </div>
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:22px 26px;">
+        <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:8px;">02 · Router</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:20px; color:var(--slate); line-height:1.2;">Bifurcação visual</div>
+        <p style="font-size:14px; color:var(--slate-500); margin:8px 0 0 0; line-height:1.45;">Filtro <b>{{Prioridade}} = Crítica</b> direto da coluna.</p>
+      </div>
+
+      <div style="background:var(--ink); border:1px solid var(--ink); border-radius:14px; padding:22px 26px; box-shadow:0 0 30px rgba(204,252,0,0.18);">
+        <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:8px;">03 · Ações</div>
+        <div style="font-family:var(--font-display); font-weight:700; font-size:20px; color:var(--paper); line-height:1.2;">Gmail × 2</div>
+        <p style="font-size:14px; color:rgba(245,247,245,0.85); margin:8px 0 0 0; line-height:1.45;">Alerta (R1) + e-mail normal (R2).</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">25 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     26 · COMPARAÇÃO ZAPIER × MAKE
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="26 Comparação">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">23 · zapier × make</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Comparação final</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:32px;">
+      Não é melhor <em>ou</em> pior.<br>
+      É <span class="b">contexto.</span>
+    </h2>
+
+    <table class="matrix" style="font-size:18px;">
+      <tr>
+        <th style="width:24%;">Critério</th>
+        <th style="width:38%;">Zapier</th>
+        <th style="width:38%;">Make</th>
+      </tr>
+      <tr><td class="label">Copilot</td><td><b style="color:var(--slate);">Sim</b> · linguagem natural</td><td><span style="color:var(--slate-400);">Não tem</span> · monta manualmente</td></tr>
+      <tr><td class="label">Interface</td><td>Lista linear de etapas</td><td>Canvas visual com módulos</td></tr>
+      <tr><td class="label">Setup inicial</td><td><b style="color:var(--slate);">Mais rápido</b> (com Copilot)</td><td>Mais lento, mas <b style="color:var(--slate);">mais visual</b></td></tr>
+      <tr><td class="label">Ramificações</td><td><b>Path</b> — funciona, pouco visual</td><td><b>Router</b> — natural no canvas</td></tr>
+      <tr><td class="label">Visão do fluxo</td><td>Uma etapa por vez</td><td>Tudo de uma vez</td></tr>
+      <tr><td class="label">Histórico</td><td>Log básico</td><td>Raio-X visual de cada execução</td></tr>
+      <tr><td class="label">Plano gratuito</td><td>100 tarefas/mês · 5 Zaps</td><td>1.000 operações/mês · ilimitado</td></tr>
+      <tr><td class="label">Melhor para</td><td class="tag"><span>Primeiras automações</span></td><td class="tag"><span>Fluxos com lógica</span></td></tr>
+    </table>
+
+    <blockquote class="pull" style="font-size:36px; max-width:30em; margin:28px 0 0 24px;">
+      Zapier: começa mais rápido. Make: enxerga mais longe.
+    </blockquote>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">26 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     27 · TRÊS PERGUNTAS PARA ESCOLHER
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="27 Três perguntas">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">24 · framework de decisão</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Como decidir qual usar</div>
+    <h2 class="section" style="max-width:26ch; margin-bottom:48px;">
+      <em>Três perguntas</em><br>
+      para <span class="b">escolher.</span>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:28px;">
+
+      <div class="pillar">
+        <div class="num">01</div>
+        <h4>O fluxo é <em style="font-weight:300;">linear</em><br>ou tem <em style="font-weight:300;">decisões?</em></h4>
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:12px;">
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:var(--green-wash); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:var(--ink); text-transform:uppercase;">Linear</div>
+            <div style="font-size:14px; color:var(--slate);"><b>Zapier</b> resolve.</div>
+          </div>
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:var(--slate-50); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:var(--slate-500); text-transform:uppercase;">Decisão</div>
+            <div style="font-size:14px; color:var(--slate);"><b>Make</b> mais natural.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar">
+        <div class="num">02</div>
+        <h4>Quantas <em style="font-weight:300;">execuções</em><br>por <em style="font-weight:300;">mês?</em></h4>
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:12px;">
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:var(--green-wash); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:var(--ink); text-transform:uppercase;">Até 100</div>
+            <div style="font-size:14px; color:var(--slate);"><b>Zapier</b> free.</div>
+          </div>
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:var(--slate-50); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:var(--slate-500); text-transform:uppercase;">&gt; 100</div>
+            <div style="font-size:14px; color:var(--slate);"><b>Make</b> rende mais (1.000).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillar" style="background:var(--ink); border-color:var(--ink); color:var(--paper); box-shadow:0 0 50px rgba(204,252,0,0.18);">
+        <div class="num" style="color:var(--green); opacity:0.5;">03</div>
+        <h4 style="color:var(--paper);">Você precisa<br><em style="font-weight:300; color:var(--green);">mostrar o fluxo?</em></h4>
+        <div style="display:flex; flex-direction:column; gap:14px; margin-top:12px;">
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:rgba(204,252,0,0.12); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:var(--green); text-transform:uppercase;">Sim</div>
+            <div style="font-size:14px; color:var(--paper);"><b>Make</b> · canvas <em>É</em> a doc.</div>
+          </div>
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:14px; padding:14px 18px; background:rgba(245,247,245,0.06); border-radius:8px; align-items:center;">
+            <div style="font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:0.18em; color:rgba(245,247,245,0.6); text-transform:uppercase;">Não</div>
+            <div style="font-size:14px; color:var(--paper);"><b>Zapier</b> · resolve e segue.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:36px; padding:22px 32px; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; max-width:1500px; display:flex; align-items:center; gap:24px;">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-400); font-weight:700;">Lembrar</div>
+      <div style="height:24px; width:1px; background:var(--slate-200);"></div>
+      <div style="font-size:17px; line-height:1.5; color:var(--slate);">Conecte com o processo que vocês <b>mapearam (Aula 1)</b>, <b>redesenharam (Aula 4)</b> e <b>integraram (Aula 6).</b></div>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">27 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     28 · DIVIDER CAPÍTULO 05 · MATURIDADE & PRÓXIMOS PASSOS
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide dark" data-screen-label="28 Capítulo 05">
+  <img src="assets/cubes.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.45;">
+  <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,13,16,0.85) 0%, rgba(11,13,16,0.4) 60%, transparent 100%);"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta" style="color:rgba(245,247,245,.6);">capítulo 05 de 05</span>
+  </div>
+
+  <div class="body center" style="position:relative; z-index:2;">
+    <div class="eyebrow" style="color:var(--green); margin-bottom:48px;">Capítulo 05 · slides 26 → 28</div>
+    <h1 class="hero" style="font-size:160px; max-width:18ch; line-height:0.95;">
+      <em>Maturidade</em><br>
+      &amp; próximos <span class="b">passos.</span>
+    </h1>
+  </div>
+
+  <div class="chrome-bot" style="color:rgba(245,247,245,.5);">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">28 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     29 · ESCADA DE MATURIDADE
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="29 Escada de maturidade">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">26 · onde vocês estão</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Escada de maturidade · onde vocês estão</div>
+    <h2 class="section" style="max-width:24ch; margin-bottom:36px;">
+      Cada degrau<br>
+      foi <em>necessário.</em>
+    </h2>
+
+    <div style="display:flex; flex-direction:column; gap:12px; max-width:1700px;">
+
+      <div style="display:grid; grid-template-columns: 72px 200px 1fr 220px; gap:24px; align-items:center; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:18px 28px;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:56px; color:var(--slate-300); letter-spacing:-0.04em; line-height:0.85;">1</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700;">Aula 02</div>
+          <div style="font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--slate); line-height:1.15;">Template de Contexto</div>
+        </div>
+        <div style="font-size:15px; color:var(--slate-500); line-height:1.5;">Prompt bem estruturado.</div>
+        <div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 72px 200px 1fr 220px; gap:24px; align-items:center; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:18px 28px; margin-left:50px;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:56px; color:var(--slate-300); letter-spacing:-0.04em; line-height:0.85;">2</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700;">Aula 04</div>
+          <div style="font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--slate); line-height:1.15;">Claude Project</div>
+        </div>
+        <div style="font-size:15px; color:var(--slate-500); line-height:1.5;">Contexto que persiste.</div>
+        <div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 72px 200px 1fr 220px; gap:24px; align-items:center; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:18px 28px; margin-left:100px;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:56px; color:var(--slate-300); letter-spacing:-0.04em; line-height:0.85;">3</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--slate-500); font-weight:700;">Aula 06</div>
+          <div style="font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--slate); line-height:1.15;">Ciclo contínuo</div>
+        </div>
+        <div style="font-size:15px; color:var(--slate-500); line-height:1.5;">Processo integrado (manual).</div>
+        <div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 72px 200px 1fr 220px; gap:24px; align-items:center; background:var(--white); border:1px solid var(--slate-100); border-radius:14px; padding:18px 28px; margin-left:150px;">
+        <div style="font-family:var(--font-display); font-weight:200; font-size:56px; color:var(--slate-300); letter-spacing:-0.04em; line-height:0.85;">4</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">Aula 09</div>
+          <div style="font-family:var(--font-display); font-weight:700; font-size:22px; color:var(--slate); line-height:1.15;">Automação com orquestrador</div>
+        </div>
+        <div style="font-size:15px; color:var(--slate-500); line-height:1.5;">Processo que <b>roda sozinho.</b></div>
+        <div></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 72px 200px 1fr 220px; gap:24px; align-items:center; background:var(--ink); border:1px solid var(--ink); border-radius:14px; padding:18px 28px; margin-left:200px; box-shadow:0 0 50px rgba(204,252,0,0.25);">
+        <div style="font-family:var(--font-display); font-weight:800; font-size:56px; color:var(--green); letter-spacing:-0.04em; line-height:0.85;">5</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700;">Aula 09 · Copilot</div>
+          <div style="font-family:var(--font-display); font-weight:800; font-size:22px; color:var(--paper); line-height:1.15;">IA construindo automação e verdade</div>
+        </div>
+        <div style="font-size:15px; color:rgba(245,247,245,0.85); line-height:1.5;">Você descreve, a IA monta — e o fluxo roda sem IA.</div>
+        <div style="text-align:right;">
+          <div style="display:inline-block; background:var(--green); color:var(--ink); padding:6px 14px; border-radius:999px; font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; font-weight:700;">Vocês estão aqui</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">29 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     30 · ENTREGÁVEL DA AULA
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide" data-screen-label="30 Entregável">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">27 · atividade da aula</span>
+  </div>
+
+  <div class="body" style="top:180px; bottom:88px; display:grid; grid-template-columns: 6fr 6fr; gap:48px; align-items:flex-start;">
+    <div>
+      <div class="eyebrow">Entregável da aula</div>
+      <h1 class="title" style="margin-bottom:32px; font-size:88px;">
+        Uma <em>automação</em><br>
+        <span class="b">funcionando.</span>
+      </h1>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="rule">
+          <div class="n">01</div>
+          <div>
+            <div class="t"><em>Escolha:</em> Zapier ou Make</div>
+            <div class="d">Se for Zapier — <b>use o Copilot.</b></div>
+          </div>
+        </div>
+        <div class="rule">
+          <div class="n">02</div>
+          <div>
+            <div class="t">Automatize <em>UM</em> handoff</div>
+            <div class="d">Do processo que mapearam na <b>Aula 1.</b> O <b>mais simples</b> que funcionar.</div>
+          </div>
+        </div>
+        <div class="rule">
+          <div class="n">03</div>
+          <div>
+            <div class="t">Regra única</div>
+            <div class="d">Tem que <b>funcionar.</b> Testado. Ativado.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:24px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:32px 36px; box-shadow:0 20px 50px -30px rgba(11,13,16,0.16);">
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:18px;">Postar no SCARF</div>
+
+        <ul class="checks" style="gap:18px;">
+          <li style="font-size:18px; line-height:1.45;"><span><b>Screenshot</b> da automação funcionando</span></li>
+          <li style="font-size:18px; line-height:1.45;"><span>Qual <b>trigger</b> e qual(is) <b>ação(ões)</b></span></li>
+          <li style="font-size:18px; line-height:1.45;"><span><b>Quanto tempo manual</b> por semana eliminado</span></li>
+        </ul>
+      </div>
+
+      <div class="prompt-block">
+        <div class="head">
+          <span class="lbl">Dica · prompt-template para o Copilot</span>
+          <span class="copy">copiar &amp; colar</span>
+        </div>
+<pre>Quando <span class="var">[evento X]</span> acontecer em <span class="var">[app Y]</span>,
+faça <span class="var">[ação Z]</span> no <span class="var">[app W]</span>.</pre>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(204,252,0,0.18); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:rgba(245,247,245,0.85); line-height:1.4;">
+          Deixe o Copilot montar. <b style="color:var(--green); font-style:normal;">Revise. Teste. Ative.</b>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">30 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     31 · TEASER AULA 10
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide cream" data-screen-label="31 Teaser Aula 10">
+  <div class="chrome-top">
+    <div class="brand-lockup">
+      <img src="assets/matter-academy.png" class="logo" alt="Matter Academy">
+      <span class="divider"></span>
+      <img src="assets/ai-next.png" class="logo" alt="AI Next">
+    </div>
+    <span class="meta">28 · próxima aula</span>
+  </div>
+
+  <div class="body" style="top:180px;">
+    <div class="eyebrow">Aula 10 · prévia</div>
+    <h2 class="section" style="max-width:26ch; margin-bottom:48px;">
+      n8n &amp; Power Automate —<br>
+      o <em>outro lado.</em>
+    </h2>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px; margin-bottom:36px;">
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 40px; display:flex; flex-direction:column; gap:14px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10); min-height:280px;">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">01 · open source</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:48px; color:var(--slate); margin:0; line-height:1.05; letter-spacing:-0.02em;">n8n</h4>
+        <p style="font-size:17px; line-height:1.55; color:var(--slate-500); margin:0;">
+          <b>Sem limite</b> de execução. <b>Hospedagem própria.</b> Controle total.
+        </p>
+        <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--slate-100); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:var(--slate-500); line-height:1.4;">
+          Para quem quer a automação <b style="font-style:normal;">dentro de casa.</b>
+        </div>
+      </div>
+
+      <div style="background:var(--white); border:1px solid var(--slate-100); border-radius:18px; padding:36px 40px; display:flex; flex-direction:column; gap:14px; box-shadow:0 18px 40px -30px rgba(11,13,16,0.10); min-height:280px;">
+        <div class="icn icn-tile lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></div>
+        <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--green); font-weight:700;">02 · microsoft</div>
+        <h4 style="font-family:var(--font-display); font-weight:800; font-size:48px; color:var(--slate); margin:0; line-height:1.05; letter-spacing:-0.02em;">Power Automate</h4>
+        <p style="font-size:17px; line-height:1.55; color:var(--slate-500); margin:0;">
+          Microsoft <b>nativo.</b> Integra com <b>Teams, SharePoint, Outlook.</b>
+        </p>
+        <div style="margin-top:auto; padding-top:14px; border-top:1px solid var(--slate-100); font-family:var(--font-display); font-style:italic; font-weight:300; font-size:18px; color:var(--slate-500); line-height:1.4;">
+          Para quem vive no <b style="font-style:normal;">ecossistema Office 365.</b>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="background:var(--ink); border:1px solid var(--ink); border-radius:18px; padding:32px 40px; box-shadow:0 0 50px rgba(204,252,0,0.18);">
+      <div style="font-family:var(--font-mono); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--green); font-weight:700; margin-bottom:14px;">Dinâmica teaser</div>
+      <p style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.4; color:var(--paper); margin:0; max-width:34ch;">
+        "Peguem a automação que vocês construírem hoje. Na próxima aula, vamos <b style="color:var(--green); font-weight:600;">migrá-la para outra plataforma.</b> Aí vocês sentem na pele o que muda — e o que fica igual."
+      </p>
+    </div>
+  </div>
+
+  <div class="chrome-bot">
+    <span class="brand"><span class="dot"></span>matter academy · ai next</span>
+    <span class="page">31 / 32</span>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     32 · ENCERRAMENTO
+     ════════════════════════════════════════════════════════════════════ -->
+<section class="slide ink" data-screen-label="32 Encerramento">
+  <div class="green-glow" style="right:-220px;top:-120px;width:960px;height:960px;"></div>
+  <div class="green-glow" style="left:-220px;bottom:-220px;width:760px;height:760px;opacity:0.6;"></div>
+
+  <div class="chrome-top">
+    <div class="brand-lockup" style="gap:32px;">
+      <img src="assets/matter-academy-negative.png" class="logo" alt="Matter Academy" style="height:88px;">
+      <span class="divider" style="height:64px;"></span>
+      <img src="assets/ai-next-negative.png" class="logo" alt="AI Next" style="height:88px;">
+    </div>
+  </div>
+
+  <div class="body between" style="top:200px; bottom:160px;">
+    <div>
+      <div class="eyebrow" style="color:var(--green);">Aula 09 concluída · próxima aula</div>
+      <h1 class="hero" style="margin-top:32px; font-size:160px; max-width:18ch; line-height:0.95;">
+        Tiraram o<br>
+        <em>humano</em> do <span class="b">meio.</span>
+      </h1>
+      <p style="font-family:var(--font-display); font-style:italic; font-weight:300; font-size:34px; color:rgba(245,247,245,.7); margin-top:32px; max-width:32ch;">
+        Dez minutos de setup. Setenta e oito horas por ano.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: auto auto; gap:64px; align-items:end; padding-top:32px; border-top:1px solid rgba(245,247,245,0.18);">
+      <div>
+        <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.28em; text-transform:uppercase; color:rgba(245,247,245,.55); margin-bottom:12px;">Próxima aula</div>
+        <div style="font-family:var(--font-display); font-weight:800; font-size:80px; line-height:1; color:var(--green); letter-spacing:-0.04em;">13 / 05</div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.28em; text-transform:uppercase; color:rgba(245,247,245,.55); margin-bottom:12px;">Tema</div>
+        <div style="font-family:var(--font-display); font-weight:600; font-size:36px; line-height:1.15; color:var(--paper); letter-spacing:-0.015em;">n8n &amp; Power Automate · o outro lado da automação</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+</deck-stage>
+
+
+<!-- ── Tweaks panel ───────────────────────────────────────────────── -->
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="tweak">
+    <label>Cor de destaque</label>
+    <select id="tw-accent">
+      <option value="#CCFC00">Verde Matter (padrão)</option>
+      <option value="#F2B441">Âmbar</option>
+      <option value="#4E7DC4">Azul</option>
+      <option value="#E0523C">Coral</option>
+    </select>
+  </div>
+  <div class="tweak">
+    <label>Numeração de rodapé</label>
+    <select id="tw-footer">
+      <option value="full">Página X / 29 (padrão)</option>
+      <option value="minimal">Só número atual</option>
+      <option value="hidden">Ocultar</option>
+    </select>
+  </div>
+  <div class="tweak">
+    <label>Rótulo da turma (rodapé)</label>
+    <input type="text" id="tw-cohort" placeholder="ex: Turma Maio 2026">
+  </div>
+  <div class="btn-row">
+    <button id="tw-reset">Reset</button>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#CCFC00",
+  "footer": "full",
+  "cohort": ""
+}/*EDITMODE-END*/;
+
+let tweakState = { ...TWEAK_DEFAULTS };
+
+function applyTweaks(state) {
+  document.documentElement.style.setProperty('--green', state.accent);
+  document.querySelectorAll('.chrome-bot .page').forEach((el, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    const total = document.querySelectorAll('.chrome-bot .page').length;
+    if (state.footer === 'minimal') el.textContent = n;
+    else if (state.footer === 'hidden') el.style.display = 'none';
+    else { el.textContent = `${n} / ${String(total).padStart(2,'0')}`; el.style.display = ''; }
+  });
+  document.querySelectorAll('.chrome-bot .brand').forEach(el => {
+    if (!el.dataset.orig) el.dataset.orig = el.innerHTML;
+    if (state.cohort && state.cohort.trim()) el.innerHTML = el.dataset.orig + ` &middot; ${state.cohort}`;
+    else el.innerHTML = el.dataset.orig;
+  });
+}
+
+function bindTweakInputs() {
+  const a = document.getElementById('tw-accent');
+  const f = document.getElementById('tw-footer');
+  const c = document.getElementById('tw-cohort');
+  a.value = tweakState.accent; f.value = tweakState.footer; c.value = tweakState.cohort;
+  a.addEventListener('change', () => { tweakState.accent = a.value; applyTweaks(tweakState); persist(); });
+  f.addEventListener('change', () => { tweakState.footer = f.value; applyTweaks(tweakState); persist(); });
+  c.addEventListener('input',  () => { tweakState.cohort = c.value; applyTweaks(tweakState); persist(); });
+  document.getElementById('tw-reset').addEventListener('click', () => {
+    tweakState = { ...TWEAK_DEFAULTS }; bindTweakInputs(); applyTweaks(tweakState); persist();
+  });
+}
+
+function persist() { try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: tweakState }, '*'); } catch(e) {} }
+
+window.addEventListener('message', (e) => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === '__activate_edit_mode') document.getElementById('tweaks-panel').classList.add('active');
+  else if (e.data.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').classList.remove('active');
+});
+bindTweakInputs(); applyTweaks(tweakState);
+window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+</script>
+
+<script type="application/json" id="speaker-notes">
+[
+  {"slide": 0, "notes": "Pré-aula: Zapier logado (Sheets + Gmail conectados); Make logado (Sheets + Gmail conectados); planilha 'Tickets TechServ — Semana 16' com 8 linhas + 3 vagas; Gmail de teste aberto; prompts-prontos-aula09.txt aberto; prints de backup salvos; ambas automações testadas antes da aula."},
+  {"slide": 1, "notes": "Recap rápido. A pergunta que ficou da Aula 8 ('como é que faz?') é o gancho de hoje."},
+  {"slide": 2, "notes": "Apresentar a agenda enxuta. Cinco capítulos, 60 minutos. O bloco mais longo é o 02 (Zapier ao vivo)."},
+  {"slide": 3, "notes": "Divider do Cap. 01. Energia conceitual — 8 minutos de fundação antes da prática."},
+  {"slide": 4, "notes": "Resgatar a Aula 6. O ciclo que eles viram funcionando ao vivo ainda depende de uma pessoa acionando cada etapa."},
+  {"slide": 5, "notes": "Não introduzir mais termos. Webhook, API, parsing — tudo isso aparece naturalmente nas demos. Aqui é só: trigger, ação, teste."},
+  {"slide": 6, "notes": "Momento crítico para baixar a ansiedade. A mensagem é: 'vocês não precisam decorar menus'. Mencionar Auto-build vs Ask as you build."},
+  {"slide": 7, "notes": "Divider do Cap. 02. A energia muda — de conceitual para prática. 'Vamos construir.'"},
+  {"slide": 8, "notes": "Abrir Zapier → novo Zap → colar o prompt no Copilot → Auto-build. Pausar quando os dados aparecerem no teste. Refinar e testar."},
+  {"slide": 9, "notes": "Reforçar a divisão de trabalho. Copilot faz configuração, humano faz conteúdo. Essa divisão se repete nas próximas etapas."},
+  {"slide": 10, "notes": "Mostrar esse template na tela enquanto preenche os campos no Zapier. O e-mail tem cara de mensagem real para o analista — não um relatório de máquina."},
+  {"slide": 11, "notes": "Etapa 02 invertida — agora a planilha é o destino. Colar o prompt no Copilot, deixar montar. Mostrar a configuração de extração de campos do e-mail (filtro de assunto + parsing). É o caso 'a planilha que se atualiza sozinha'."},
+  {"slide": 12, "notes": "Slide visual. Mostrar lado a lado: e-mail recebido com campos rotulados → linha nova destacada na planilha. Reforçar: nenhuma IA — só extração de texto e mapeamento de campos. Pode acionar manualmente para mostrar funcionando."},
+  {"slide": 13, "notes": "Pausar aqui. A meta-lição é que vocês usaram IA (Copilot) para se libertar de tarefas — não para criar dependência de IA no fluxo. Esse insight merece 30 segundos."},
+  {"slide": 14, "notes": "Colar prompt no Copilot e deixar montar a ramificação. O foco aqui é reforçar o conceito: trigger → condição → duas ações. Filtro: coluna Prioridade contém 'Crítica' — direto da planilha. Mostrar o filtro configurado no editor antes de testar."},
+  {"slide": 15, "notes": "Slide conceitual. Toda automação ramificada tem essas quatro peças: entrada, condição, rota verdadeira, rota padrão. Faça o paralelo com qualquer outro fluxo que os alunos já viram (formulários, e-mails, planilhas) — a forma se repete."},
+  {"slide": 16, "notes": "Copiar e colar nos campos de cada rota do Path. Alerta urgente vai para dois destinatários — automação escalando sem intervenção humana."},
+  {"slide": 17, "notes": "Este slide é a imagem-âncora da aula. Se o aluno lembrar de uma coisa, é essa proporção 85/15: o Copilot monta o esqueleto inteiro; você refina o conteúdo dos templates. Nenhuma IA dentro do fluxo."},
+  {"slide": 18, "notes": "Divider do Cap. 03. Transição: 'Antes de soltar isso para produção, três cuidados.'"},
+  {"slide": 19, "notes": "Breve — não aprofundar. O ponto é plantar a semente. Detalhe virá na Aula 10 com n8n."},
+  {"slide": 20, "notes": "Divider do Cap. 04. 'O Zapier com Copilot é imbatível em velocidade. Mas a interface é uma lista. No Make, vocês veem o fluxo inteiro como um mapa.'"},
+  {"slide": 21, "notes": "Ritmo mais rápido — conceitos já foram ensinados no Zapier. Aqui o foco é INTERFACE. Destacar canvas vs lista, Router visual vs Path textual, raio-X de cada módulo."},
+  {"slide": 22, "notes": "Não tomar partido. Os dois resolvem o mesmo problema de formas diferentes. A escolha depende do contexto do aluno."},
+  {"slide": 23, "notes": "Conectar com o processo de cada aluno — aquele que mapearam na Aula 1, redesenharam na Aula 4, integraram na Aula 6."},
+  {"slide": 24, "notes": "Divider do Cap. 05. Faltam 5 minutos — entregável e teaser."},
+  {"slide": 25, "notes": "Cada degrau foi necessário. Não teriam feito a automação sem entender handoffs. Não teriam desenhado handoffs sem redesenho AI-First."},
+  {"slide": 26, "notes": "Não pedir processo inteiro. Pedir UM handoff. O critério é funcional, não estético."},
+  {"slide": 27, "notes": "Energia alta no final. A turma construiu algo hoje — tem gancho concreto para o próximo encontro."},
+  {"slide": 28, "notes": "Fechar com a mensagem do ROI. Frase de impacto, agradecimento, despedida."}
+]
+</script>
+
+</body>
+</html>
